@@ -1,12 +1,12 @@
 # Mantém o banco do Supabase "acordado".
-# O plano grátis pausa o projeto depois de 7 dias sem uso; este agendamento dá um
-# "toque" a cada 3 dias chamando a função public.ping() (não lê nenhum dado do diário).
+# O plano grátis pausa o projeto quando ele fica sem uso; o Supabase pede "algumas requisições por dia".
+# Este agendamento dá um "toque" duas vezes por dia chamando a função public.ping() (não lê nenhum dado do diário).
 # A chave usada é a PÚBLICA (a mesma de js/config.js).
 name: Manter o Supabase acordado
 
 on:
   schedule:
-    - cron: '17 9 */3 * *'   # a cada 3 dias, 06:17 de Brasília
+    - cron: '17 9,21 * * *'  # duas vezes por dia, 06:17 e 18:17 de Brasília
   workflow_dispatch:          # permite rodar manualmente na aba Actions
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
         run: |
           for i in 1 2 3; do
             code=$(curl -s -o resp.txt -w '%{http_code}' -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
-              -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}')
+              -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}') || code=000
             echo "Tentativa $i: HTTP $code - $(cat resp.txt)"
             if [ "$code" = "200" ]; then exit 0; fi
             sleep 30
